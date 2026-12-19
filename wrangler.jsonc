@@ -1,7 +1,7 @@
 
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "maheshreddy-website",
+  "name": "maheshreddy-admin-test",
   "compatibility_date": "2026-12-20",
   "main": "worker.js",
   "assets": {
