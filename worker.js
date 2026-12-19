@@ -3,6 +3,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Backend health check
     if (url.pathname === "/api/health") {
       return Response.json({
         status: "online",
@@ -10,8 +11,7 @@ export default {
       });
     }
 
-    return new Response("MaheshReddy backend is running.", {
-      headers: { "Content-Type": "text/plain" }
-    });
+    // Serve the existing website files
+    return env.ASSETS.fetch(request);
   }
 };
