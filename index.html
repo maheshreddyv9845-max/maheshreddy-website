@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MaheshReddy.com — technology, news, education and useful ideas in English and Kannada.">
+  <meta name="theme-color" content="#101827">
+  <title>MaheshReddy.com | Knowledge for Everyone</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#" aria-label="MaheshReddy.com home">
+        <span class="brand-mark">M</span>
+        <span>MaheshReddy<span class="brand-dot">.com</span><small>KNOWLEDGE • IDEAS • INSIGHTS</small></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+      <nav id="mainNav">
+        <a href="#home" data-en="Home" data-kn="ಮುಖಪುಟ">Home</a>
+        <a href="#articles" data-en="Articles" data-kn="ಲೇಖನಗಳು">Articles</a>
+        <a href="#categories" data-en="Categories" data-kn="ವಿಭಾಗಗಳು">Categories</a>
+        <a href="#about" data-en="About" data-kn="ನಮ್ಮ ಬಗ್ಗೆ">About</a>
+        <button class="language-button" id="languageToggle">ಕನ್ನಡ</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow" data-en="WELCOME TO MAHESHREDDY.COM" data-kn="MAHESHREDDY.COM ಗೆ ಸ್ವಾಗತ">WELCOME TO MAHESHREDDY.COM</p>
+          <h1 data-en="Ideas that inform.<br>Knowledge that inspires." data-kn="ಮಾಹಿತಿ ನೀಡುವ ವಿಚಾರಗಳು.<br>ಸ್ಫೂರ್ತಿ ನೀಡುವ ಜ್ಞಾನ.">Ideas that inform.<br>Knowledge that inspires.</h1>
+          <p class="hero-copy" data-en="Explore technology, current affairs, education and useful insights — explained simply in English and Kannada." data-kn="ತಂತ್ರಜ್ಞಾನ, ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು, ಶಿಕ್ಷಣ ಮತ್ತು ಉಪಯುಕ್ತ ಮಾಹಿತಿಯನ್ನು ಇಂಗ್ಲಿಷ್ ಹಾಗೂ ಕನ್ನಡದಲ್ಲಿ ಸರಳವಾಗಿ ತಿಳಿಯಿರಿ.">Explore technology, current affairs, education and useful insights — explained simply in English and Kannada.</p>
+          <a class="primary-button" href="#articles" data-en="Explore articles" data-kn="ಲೇಖನಗಳನ್ನು ಓದಿ">Explore articles <span>→</span></a>
+        </div>
+        <div class="hero-art" aria-label="Abstract digital knowledge illustration">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="glow"></div><div class="hero-core">MR<span>+</span></div>
+          <span class="float-tag tag-one">TECH</span><span class="float-tag tag-two">IDEAS</span><span class="float-tag tag-three">LEARN</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="ticker"><div class="container ticker-inner"><span class="ticker-label">EXPLORE</span><span>Technology</span><i>•</i><span>Daily News</span><i>•</i><span>Education</span><i>•</i><span>Science</span><i>•</i><span>Knowledge</span></div></section>
+
+    <section class="section container" id="articles">
+      <div class="section-heading">
+        <div><p class="eyebrow">THE LATEST</p><h2 data-en="Featured articles" data-kn="ಪ್ರಮುಖ ಲೇಖನಗಳು">Featured articles</h2></div>
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="Search articles..." aria-label="Search articles">
+          <select id="categoryFilter" aria-label="Filter by category"><option value="all">All categories</option><option>Technology</option><option>News</option><option>Education</option><option>Science</option></select>
+        </div>
+      </div>
+      <div class="article-grid" id="articleGrid"></div>
+      <p class="empty-state" id="emptyState" hidden>No articles match your search. Try another keyword.</p>
+    </section>
+
+    <section class="category-section" id="categories">
+      <div class="container">
+        <p class="eyebrow">BROWSE BY TOPIC</p><h2>Explore categories</h2>
+        <div class="category-grid">
+          <button class="category-card" data-category="Technology"><span>⌘</span><b>Technology</b><small>Digital world & innovation</small></button>
+          <button class="category-card" data-category="News"><span>◉</span><b>News & Current Affairs</b><small>Understand what's happening</small></button>
+          <button class="category-card" data-category="Education"><span>▤</span><b>Education</b><small>Learning made simpler</small></button>
+          <button class="category-card" data-category="Science"><span>✧</span><b>Science</b><small>Discover how things work</small></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-section container" id="about">
+      <div class="about-symbol">MR.</div>
+      <div><p class="eyebrow">ABOUT THIS WEBSITE</p><h2>A space for curious minds.</h2><p>MaheshReddy.com shares accessible articles about technology, news, education and ideas. Our aim is to make useful knowledge easier to understand, in English and Kannada.</p><a href="mailto:hello@maheshreddy.com" class="text-link">Contact the editor →</a></div>
+    </section>
+  </main>
+
+  <footer><div class="container footer-inner"><a class="footer-brand" href="#">MaheshReddy.com</a><span>© <span id="year"></span> MaheshReddy.com. All rights reserved.</span><a href="#home">Back to top ↑</a></div></footer>
+  <script src="script.js"></script>
+</body>
+</html>
