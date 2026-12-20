@@ -156,12 +156,13 @@ export default {
     }
 
     // HEALTH CHECK
-    if (path === "/api/health") {
-      return json({
-        status: "online",
-        message: "MaheshReddy API is running"
-      });
-    }
+if (path === "/api/health") {
+  return json({
+    status: "online",
+    adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD),
+    sessionSecretConfigured: Boolean(env.SESSION_SECRET)
+  });
+}
 
     // GET ARTICLES
     if (path === "/api/articles" && method === "GET") {
