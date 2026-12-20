@@ -1,4 +1,5 @@
 
+
 const API_BASE = "/api";
 
 const form = document.getElementById("articleForm");
@@ -8,12 +9,9 @@ const message = document.getElementById("message");
 const articleList = document.getElementById("articleList");
 
 let articles = [];
-let currentStatus = "draft";
 
 function makeSlug(value) {
-  return value
-    .toLowerCase()
-    .trim()
+  return value.toLowerCase().trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
@@ -22,16 +20,15 @@ titleInput.addEventListener("input", () => {
   slugInput.value = makeSlug(titleInput.value);
 });
 
-function getArticle() {
+function getArticle(status) {
   return {
     title: titleInput.value.trim(),
     slug: slugInput.value.trim(),
     category: document.getElementById("category").value,
     image: document.getElementById("image").value.trim(),
-    seoDescription:
-      document.getElementById("seoDescription").value.trim(),
+    seoDescription: document.getElementById("seoDescription").value.trim(),
     content: document.getElementById("content").value.trim(),
-    status: currentStatus
+    status
   };
 }
 
@@ -75,9 +72,7 @@ async function loadArticles() {
       credentials: "same-origin"
     });
 
-    if (!response.ok) {
-      throw new Error("API unavailable");
-    }
+    if (!response.ok) throw new Error("Unable to load articles");
 
     const data = await response.json();
     articles = Array.isArray(data.articles) ? data.articles : [];
@@ -86,16 +81,14 @@ async function loadArticles() {
     renderArticles();
     message.textContent = "Articles loaded successfully.";
   } catch (error) {
-    message.textContent =
-      "Publishing backend is not connected yet.";
+    message.textContent = "Unable to load articles. Please check your connection.";
   }
 }
 
 async function saveArticle(status) {
   if (!form.reportValidity()) return;
 
-  const article = getArticle();
-  article.status = status;
+  const article = getArticle(status);
 
   if (!article.slug || !article.content) {
     message.textContent = "Please complete the required fields.";
@@ -114,21 +107,21 @@ async function saveArticle(status) {
       body: JSON.stringify(article)
     });
 
+    const result = await response.json();
+
     if (!response.ok) {
-      throw new Error("Save failed");
+      throw new Error(result.error || "Save failed");
     }
 
-    message.textContent =
-      status === "published"
-        ? "Article published successfully."
-        : "Draft saved successfully.";
+    message.textContent = status === "published"
+      ? "Article published successfully!"
+      : "Draft saved successfully!";
 
     form.reset();
     await loadArticles();
 
   } catch (error) {
-    message.textContent =
-      "Cannot save yet. Secure backend setup is pending.";
+    message.textContent = error.message || "Unable to save article.";
   }
 }
 
@@ -136,9 +129,6 @@ document.getElementById("saveDraft")
   .addEventListener("click", () => saveArticle("draft"));
 
 document.getElementById("publishArticle")
-  .addEventListener("click", () => {
-    message.textContent =
-      "Publishing will be enabled after secure backend setup.";
-  });
+  .addEventListener("click", () => saveArticle("published"));
 
 loadArticles();
