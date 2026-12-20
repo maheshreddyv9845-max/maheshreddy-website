@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Admin Login | MaheshReddy</title>
+
   <style>
     * { box-sizing: border-box; }
 
@@ -50,6 +51,7 @@
     #message { color: #dc2626; }
   </style>
 </head>
+
 <body>
   <div class="login-box">
     <h2>MaheshReddy Admin</h2>
@@ -63,10 +65,11 @@
         autocomplete="current-password"
         required
       >
+
       <button type="submit">Sign In</button>
     </form>
 
-    <p id="message"></p>
+    <p id="message" role="alert"></p>
   </div>
 
   <script>
@@ -75,12 +78,18 @@
         event.preventDefault();
 
         const message = document.getElementById("message");
+        const button = event.currentTarget.querySelector("button");
+
         message.textContent = "Signing in...";
+        button.disabled = true;
 
         try {
           const response = await fetch("/api/login", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json"
+            },
             body: JSON.stringify({
               password: document.getElementById("password").value
             })
@@ -91,8 +100,11 @@
           }
 
           window.location.href = "/admin.html";
+
         } catch (error) {
-          message.textContent = "Invalid login or server unavailable.";
+          message.textContent =
+            "Invalid login or server unavailable.";
+          button.disabled = false;
         }
       });
   </script>
