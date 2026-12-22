@@ -1,12 +1,20 @@
 
-
 const API_BASE = "/api";
+
+// Cloudinary configuration
+const CLOUD_NAME = "utruqmrm";
+const UPLOAD_PRESET = "maheshreddy_uploads";
 
 const form = document.getElementById("articleForm");
 const titleInput = document.getElementById("title");
 const slugInput = document.getElementById("slug");
 const message = document.getElementById("message");
 const articleList = document.getElementById("articleList");
+
+const imageFileInput = document.getElementById("imageFile");
+const imageUrlInput = document.getElementById("image");
+const uploadButton = document.getElementById("uploadImage");
+const uploadMessage = document.getElementById("uploadMessage");
 
 let articles = [];
 
@@ -20,12 +28,77 @@ titleInput.addEventListener("input", () => {
   slugInput.value = makeSlug(titleInput.value);
 });
 
+// CLOUDINARY IMAGE UPLOAD
+uploadButton.addEventListener("click", async () => {
+  const file = imageFileInput.files[0];
+
+  if (!file) {
+    uploadMessage.textContent = "Please select an image first.";
+    return;
+  }
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    uploadMessage.textContent =
+      "Only JPG, PNG and WebP images are allowed.";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    uploadMessage.textContent =
+      "Image must be smaller than 5 MB.";
+    return;
+  }
+
+  uploadButton.disabled = true;
+  uploadMessage.textContent = "Uploading image...";
+
+  try {
+    const uploadData = new FormData();
+
+    uploadData.append("file", file);
+    uploadData.append("upload_preset", UPLOAD_PRESET);
+
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+      {
+        method: "POST",
+        body: uploadData
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.error?.message || "Image upload failed."
+      );
+    }
+
+    imageUrlInput.value = result.secure_url;
+
+    uploadMessage.textContent =
+      "Image uploaded successfully!";
+
+  } catch (error) {
+    uploadMessage.textContent =
+      error.message || "Unable to upload image.";
+  } finally {
+    uploadButton.disabled = false;
+  }
+});
+
 function getArticle(status) {
   return {
     title: titleInput.value.trim(),
     slug: slugInput.value.trim(),
     category: document.getElementById("category").value,
-    image: document.getElementById("image").value.trim(),
+    image: imageUrlInput.value.trim(),
     seoDescription: document.getElementById("seoDescription").value.trim(),
     content: document.getElementById("content").value.trim(),
     status
@@ -72,16 +145,24 @@ async function loadArticles() {
       credentials: "same-origin"
     });
 
-    if (!response.ok) throw new Error("Unable to load articles");
+    if (!response.ok) {
+      throw new Error("Unable to load articles");
+    }
 
     const data = await response.json();
-    articles = Array.isArray(data.articles) ? data.articles : [];
+
+    articles = Array.isArray(data.articles)
+      ? data.articles
+      : [];
 
     updateStats();
     renderArticles();
+
     message.textContent = "Articles loaded successfully.";
+
   } catch (error) {
-    message.textContent = "Unable to load articles. Please check your connection.";
+    message.textContent =
+      "Unable to load articles. Please check your connection.";
   }
 }
 
@@ -91,7 +172,8 @@ async function saveArticle(status) {
   const article = getArticle(status);
 
   if (!article.slug || !article.content) {
-    message.textContent = "Please complete the required fields.";
+    message.textContent =
+      "Please complete the required fields.";
     return;
   }
 
@@ -118,10 +200,13 @@ async function saveArticle(status) {
       : "Draft saved successfully!";
 
     form.reset();
+    uploadMessage.textContent = "Select an image and upload it.";
+
     await loadArticles();
 
   } catch (error) {
-    message.textContent = error.message || "Unable to save article.";
+    message.textContent =
+      error.message || "Unable to save article.";
   }
 }
 
