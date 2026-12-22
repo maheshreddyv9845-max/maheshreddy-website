@@ -1,40 +1,247 @@
-const articles = [
-  {title:"How Artificial Intelligence Is Changing Everyday Life",category:"Technology",icon:"✦",description:"A simple introduction to AI tools and the ways they are changing work, learning and daily life."},
-  {title:"Understanding the News: A Guide for Curious Readers",category:"News",icon:"◉",description:"Learn how to follow important developments, check sources and understand the bigger picture."},
-  {title:"Five Practical Ways to Make Learning More Effective",category:"Education",icon:"▤",description:"Simple habits that can help you organise information, practise regularly and build understanding."},
-  {title:"The Science Behind the Technology We Use",category:"Science",icon:"✧",description:"Explore the scientific ideas behind familiar devices and modern innovations."},
-  {title:"What Is the Internet of Things?",category:"Technology",icon:"⌘",description:"Discover how connected devices collect and share information in homes, farms and cities."},
-  {title:"Why Digital Literacy Matters",category:"Education",icon:"▣",description:"A beginner-friendly look at evaluating online information and using digital tools responsibly."}
-];
+
+const API_BASE = "/api";
+
+let articles = [];
 let isKannada = false;
+
 const grid = document.getElementById("articleGrid");
 const searchInput = document.getElementById("searchInput");
 const categoryFilter = document.getElementById("categoryFilter");
+const emptyState = document.getElementById("emptyState");
 
-function renderArticles(){
-  const query = searchInput.value.trim().toLowerCase();
-  const category = categoryFilter.value;
-  const filtered = articles.filter(a => (category === "all" || a.category === category) && (a.title.toLowerCase().includes(query) || a.description.toLowerCase().includes(query) || a.category.toLowerCase().includes(query)));
-  grid.innerHTML = filtered.map(a => `<article class="article-card">
-    <div class="article-visual ${a.category.toLowerCase()}">${a.icon}</div>
-    <div class="article-content"><span class="article-category">${a.category}</span>
-    <h3>${a.title}</h3><p>${a.description}</p>
-    <a class="read-link" href="mailto:hello@maheshreddy.com?subject=${encodeURIComponent("I am interested in: "+a.title)}">Read more →</a></div></article>`).join("");
-  document.getElementById("emptyState").hidden = filtered.length !== 0;
+function createElement(tag, className, text) {
+  const element = document.createElement(tag);
+
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+
+  return element;
 }
-searchInput.addEventListener("input",renderArticles);
-categoryFilter.addEventListener("change",renderArticles);
-document.querySelectorAll(".category-card").forEach(card => card.addEventListener("click",()=>{
-  categoryFilter.value=card.dataset.category;
-  renderArticles();
-  document.getElementById("articles").scrollIntoView({behavior:"smooth"});
-}));
-document.getElementById("languageToggle").addEventListener("click",()=>{
-  isKannada=!isKannada;
-  document.querySelectorAll("[data-en][data-kn]").forEach(el=>{el.innerHTML=isKannada?el.dataset.kn:el.dataset.en;});
-  document.getElementById("languageToggle").textContent=isKannada?"English":"ಕನ್ನಡ";
+
+// LOAD PUBLISHED ARTICLES FROM CLOUDFLARE
+async function loadArticles() {
+  grid.replaceChildren();
+
+  const loading = createElement("p", "", "Loading articles...");
+  grid.appendChild(loading);
+
+  try {
+    const response = await fetch(API_BASE + "/articles", {
+      credentials: "same-origin"
+    });
+
+    if (!response.ok) {
+      throw new Error("Unable to load articles.");
+    }
+
+    const data = await response.json();
+
+    articles = Array.isArray(data.articles)
+      ? data.articles
+      : [];
+
+    updateCategoryOptions();
+    renderArticles();
+
+  } catch (error) {
+    grid.replaceChildren();
+
+    const errorMessage = createElement(
+      "p",
+      "",
+      "Unable to load articles. Please try again later."
+    );
+
+    grid.appendChild(errorMessage);
+    emptyState.hidden = true;
+
+    console.error(error);
+  }
+}
+
+// ADD DATABASE CATEGORIES TO FILTER
+function updateCategoryOptions() {
+  const existing = new Set(
+    Array.from(categoryFilter.options).map(option => option.value)
+  );
+
+  const categories = [
+    ...new Set(articles.map(article => article.category).filter(Boolean))
+  ];
+
+  categories.forEach(category => {
+    if (!existing.has(category)) {
+      const option = document.createElement("option");
+      option.value = category;
+      option.textContent = category;
+      categoryFilter.appendChild(option);
+    }
+  });
+}
+
+// RENDER ARTICLES
+function renderArticles() {
+  grid.replaceChildren();
+
+  const query = searchInput.value.trim().toLowerCase();
+  const selectedCategory = categoryFilter.value;
+
+  const filtered = articles.filter(article => {
+    const title = article.title || "";
+    const description = article.seo_description || "";
+    const category = article.category || "";
+    const content = article.content || "";
+
+    const matchesCategory =
+      selectedCategory === "all" ||
+      category === selectedCategory;
+
+    const matchesSearch =
+      title.toLowerCase().includes(query) ||
+      description.toLowerCase().includes(query) ||
+      category.toLowerCase().includes(query) ||
+      content.toLowerCase().includes(query);
+
+    return matchesCategory && matchesSearch;
+  });
+
+  filtered.forEach(article => {
+    const card = createElement("article", "article-card");
+
+    // FEATURED IMAGE
+    if (article.image_url) {
+      const image = document.createElement("img");
+      image.className = "article-image";
+      image.src = article.image_url;
+      image.alt = article.title || "Article image";
+      image.loading = "lazy";
+
+      card.appendChild(image);
+    } else {
+      const visual = createElement(
+        "div",
+        "article-visual",
+        "MR"
+      );
+
+      card.appendChild(visual);
+    }
+
+    const content = createElement("div", "article-content");
+
+    const category = createElement(
+      "span",
+      "article-category",
+      article.category || "News"
+    );
+
+    const heading = createElement(
+      "h3",
+      "",
+      article.title || "Untitled Article"
+    );
+
+    const description = createElement(
+      "p",
+      "",
+      article.seo_description || ""
+    );
+
+    content.append(category, heading, description);
+
+    // READ MORE CONTENT
+    const details = document.createElement("details");
+
+    const summary = createElement(
+      "summary",
+      "read-link",
+      "Read more →"
+    );
+
+    const fullContent = createElement(
+      "div",
+      "full-article-content"
+    );
+
+    const paragraphs = (article.content || "")
+      .split(/\n+/)
+      .filter(paragraph => paragraph.trim());
+
+    paragraphs.forEach(paragraph => {
+      fullContent.appendChild(
+        createElement("p", "", paragraph.trim())
+      );
+    });
+
+    details.append(summary, fullContent);
+    content.appendChild(details);
+
+    card.appendChild(content);
+    grid.appendChild(card);
+  });
+
+  emptyState.hidden = filtered.length !== 0;
+
+  if (filtered.length === 0) {
+    emptyState.textContent = articles.length === 0
+      ? "No published articles available yet."
+      : "No articles match your search. Try another keyword.";
+  }
+}
+
+// SEARCH
+searchInput.addEventListener("input", renderArticles);
+
+// CATEGORY FILTER
+categoryFilter.addEventListener("change", renderArticles);
+
+// CATEGORY CARDS
+document.querySelectorAll(".category-card").forEach(card => {
+  card.addEventListener("click", () => {
+    categoryFilter.value = card.dataset.category;
+    renderArticles();
+
+    document.getElementById("articles").scrollIntoView({
+      behavior: "smooth"
+    });
+  });
 });
-document.getElementById("menuToggle").addEventListener("click",()=>document.getElementById("mainNav").classList.toggle("open"));
-document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>document.getElementById("mainNav").classList.remove("open")));
-document.getElementById("year").textContent=new Date().getFullYear();
-renderArticles();
+
+// LANGUAGE TOGGLE
+document.getElementById("languageToggle")
+  .addEventListener("click", () => {
+
+    isKannada = !isKannada;
+
+    document.querySelectorAll("[data-en][data-kn]")
+      .forEach(element => {
+        element.innerHTML = isKannada
+          ? element.dataset.kn
+          : element.dataset.en;
+      });
+
+    document.getElementById("languageToggle").textContent =
+      isKannada ? "English" : "ಕನ್ನಡ";
+  });
+
+// MOBILE NAVIGATION
+document.getElementById("menuToggle")
+  .addEventListener("click", () => {
+    document.getElementById("mainNav")
+      .classList.toggle("open");
+  });
+
+document.querySelectorAll("#mainNav a")
+  .forEach(link => {
+    link.addEventListener("click", () => {
+      document.getElementById("mainNav")
+        .classList.remove("open");
+    });
+  });
+
+// CURRENT YEAR
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+// START WEBSITE
+loadArticles();
