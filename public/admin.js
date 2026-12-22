@@ -1,7 +1,6 @@
 
 const API_BASE = "/api";
 
-// Cloudinary configuration
 const CLOUD_NAME = "utruqmrm";
 const UPLOAD_PRESET = "maheshreddy_uploads";
 
@@ -44,14 +43,12 @@ uploadButton.addEventListener("click", async () => {
   ];
 
   if (!allowedTypes.includes(file.type)) {
-    uploadMessage.textContent =
-      "Only JPG, PNG and WebP images are allowed.";
+    uploadMessage.textContent = "Only JPG, PNG and WebP images are allowed.";
     return;
   }
 
   if (file.size > 5 * 1024 * 1024) {
-    uploadMessage.textContent =
-      "Image must be smaller than 5 MB.";
+    uploadMessage.textContent = "Image must be smaller than 5 MB.";
     return;
   }
 
@@ -60,7 +57,6 @@ uploadButton.addEventListener("click", async () => {
 
   try {
     const uploadData = new FormData();
-
     uploadData.append("file", file);
     uploadData.append("upload_preset", UPLOAD_PRESET);
 
@@ -75,24 +71,20 @@ uploadButton.addEventListener("click", async () => {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(
-        result.error?.message || "Image upload failed."
-      );
+      throw new Error(result.error?.message || "Image upload failed.");
     }
 
     imageUrlInput.value = result.secure_url;
-
-    uploadMessage.textContent =
-      "Image uploaded successfully!";
+    uploadMessage.textContent = "Image uploaded successfully!";
 
   } catch (error) {
-    uploadMessage.textContent =
-      error.message || "Unable to upload image.";
+    uploadMessage.textContent = error.message || "Unable to upload image.";
   } finally {
     uploadButton.disabled = false;
   }
 });
 
+// GET ARTICLE DETAILS
 function getArticle(status) {
   return {
     title: titleInput.value.trim(),
@@ -105,6 +97,7 @@ function getArticle(status) {
   };
 }
 
+// UPDATE DASHBOARD COUNTS
 function updateStats() {
   document.getElementById("publishedCount").textContent =
     articles.filter(a => a.status === "published").length;
@@ -113,6 +106,7 @@ function updateStats() {
     articles.filter(a => a.status === "draft").length;
 }
 
+// DISPLAY ARTICLES WITH PUBLISH BUTTON
 function renderArticles() {
   articleList.replaceChildren();
 
@@ -125,6 +119,7 @@ function renderArticles() {
 
   articles.forEach(article => {
     const item = document.createElement("div");
+
     item.style.padding = "14px";
     item.style.borderBottom = "1px solid #e2e8f0";
 
@@ -135,10 +130,25 @@ function renderArticles() {
     status.textContent = "Status: " + article.status;
 
     item.append(heading, status);
+
+    if (article.status === "draft") {
+      const publishButton = document.createElement("button");
+
+      publishButton.type = "button";
+      publishButton.textContent = "Publish Article";
+
+      publishButton.addEventListener("click", () => {
+        publishDraft(article.id, publishButton);
+      });
+
+      item.appendChild(publishButton);
+    }
+
     articleList.appendChild(item);
   });
 }
 
+// LOAD ARTICLES
 async function loadArticles() {
   try {
     const response = await fetch(API_BASE + "/articles", {
@@ -150,10 +160,7 @@ async function loadArticles() {
     }
 
     const data = await response.json();
-
-    articles = Array.isArray(data.articles)
-      ? data.articles
-      : [];
+    articles = Array.isArray(data.articles) ? data.articles : [];
 
     updateStats();
     renderArticles();
@@ -166,14 +173,53 @@ async function loadArticles() {
   }
 }
 
+// PUBLISH EXISTING DRAFT
+async function publishDraft(id, button) {
+  if (!Number.isSafeInteger(Number(id)) || Number(id) <= 0) {
+    message.textContent = "Invalid article ID.";
+    return;
+  }
+
+  if (!confirm("Are you sure you want to publish this article?")) {
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Publishing...";
+
+  try {
+    const response = await fetch(
+      API_BASE + "/articles/" + encodeURIComponent(id) + "/publish",
+      {
+        method: "POST",
+        credentials: "same-origin"
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Publishing failed.");
+    }
+
+    message.textContent = "Article published successfully!";
+    await loadArticles();
+
+  } catch (error) {
+    message.textContent = error.message || "Unable to publish article.";
+    button.disabled = false;
+    button.textContent = "Publish Article";
+  }
+}
+
+// SAVE NEW ARTICLE OR DRAFT
 async function saveArticle(status) {
   if (!form.reportValidity()) return;
 
   const article = getArticle(status);
 
   if (!article.slug || !article.content) {
-    message.textContent =
-      "Please complete the required fields.";
+    message.textContent = "Please complete the required fields.";
     return;
   }
 
@@ -205,8 +251,7 @@ async function saveArticle(status) {
     await loadArticles();
 
   } catch (error) {
-    message.textContent =
-      error.message || "Unable to save article.";
+    message.textContent = error.message || "Unable to save article.";
   }
 }
 
