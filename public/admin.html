@@ -25,6 +25,7 @@
   </aside>
 
   <main class="main-content">
+
     <header>
       <div>
         <h1>Publishing Dashboard</h1>
@@ -34,34 +35,46 @@
     </header>
 
     <section class="stats" id="dashboard">
+
       <div class="stat-card">
         <h3>Published Articles</h3>
         <strong id="publishedCount">--</strong>
       </div>
+
       <div class="stat-card">
         <h3>Draft Articles</h3>
         <strong id="draftCount">--</strong>
       </div>
+
       <div class="stat-card">
         <h3>Website Status</h3>
         <strong>Online</strong>
       </div>
+
     </section>
 
     <section class="editor" id="editor">
+
       <h2>Create New Article</h2>
 
       <form id="articleForm">
 
-        <label>Article Title</label>
-        <input id="title" type="text"
-          placeholder="Enter article title" required>
+        <label for="title">Article Title</label>
+        <input
+          id="title"
+          type="text"
+          placeholder="Enter article title"
+          required
+        >
 
-        <label>URL Slug</label>
-        <input id="slug" type="text"
-          placeholder="article-url-name">
+        <label for="slug">URL Slug</label>
+        <input
+          id="slug"
+          type="text"
+          placeholder="article-url-name"
+        >
 
-        <label>Category</label>
+        <label for="category">Category</label>
         <select id="category">
           <option>Technology</option>
           <option>Artificial Intelligence</option>
@@ -71,44 +84,82 @@
           <option>Business</option>
         </select>
 
-        <label>Featured Image URL</label>
-        <input id="image" type="url"
-          placeholder="https://example.com/image.jpg">
+        <label for="imageFile">Featured Image</label>
 
-        <label>SEO Description</label>
-        <textarea id="seoDescription"
-          placeholder="Write a short search description"></textarea>
+        <input
+          id="imageFile"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+        >
 
-        <label>Article Content</label>
-        <textarea id="content" rows="14"
-          placeholder="Write your article here..." required></textarea>
+        <button type="button" id="uploadImage">
+          Upload Image
+        </button>
+
+        <p id="uploadMessage">
+          Select an image and upload it.
+        </p>
+
+        <label for="image">Uploaded Image URL</label>
+        <input
+          id="image"
+          type="url"
+          placeholder="Uploaded image URL will appear here"
+        >
+
+        <label for="seoDescription">SEO Description</label>
+        <textarea
+          id="seoDescription"
+          placeholder="Write a short search description"
+        ></textarea>
+
+        <label for="content">Article Content</label>
+        <textarea
+          id="content"
+          rows="14"
+          placeholder="Write your article here..."
+          required
+        ></textarea>
 
         <div class="actions">
-          <button type="button" id="saveDraft">Save Draft</button>
+
+          <button type="button" id="saveDraft">
+            Save Draft
+          </button>
+
           <button type="button" id="publishArticle">
             Publish Article
           </button>
+
         </div>
 
       </form>
-      <p id="message">Publishing API setup pending.</p>
+
+      <p id="message">Admin dashboard ready.</p>
+
     </section>
 
     <section id="articles" class="editor">
+
       <h2>Manage Articles</h2>
       <p>Your saved articles will appear here.</p>
+
       <div id="articleList"></div>
+
     </section>
 
     <section id="settings" class="editor">
+
       <h2>Website Settings</h2>
       <p>Website: MaheshReddy.in</p>
       <p>Publishing language: English</p>
       <p>Hosting: Cloudflare</p>
+
     </section>
 
   </main>
 
   <script src="admin.js"></script>
+
 </body>
 </html>
