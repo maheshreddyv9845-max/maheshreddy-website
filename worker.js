@@ -17,12 +17,8 @@ function encodeBase64URL(value) {
 }
 
 function decodeBase64URL(value) {
-  const base64 = value
-    .replace(/-/g, "+")
-    .replace(/_/g, "/");
-
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
-
   return atob(padded);
 }
 
@@ -156,13 +152,13 @@ export default {
     }
 
     // HEALTH CHECK
-if (path === "/api/health") {
-  return json({
-    status: "online",
-    adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD),
-    sessionSecretConfigured: Boolean(env.SESSION_SECRET)
-  });
-}
+    if (path === "/api/health") {
+      return json({
+        status: "online",
+        adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD),
+        sessionSecretConfigured: Boolean(env.SESSION_SECRET)
+      });
+    }
 
     // GET ARTICLES
     if (path === "/api/articles" && method === "GET") {
@@ -181,7 +177,7 @@ if (path === "/api/health") {
       return json({ articles: result.results });
     }
 
-    // SAVE ARTICLE
+    // SAVE NEW ARTICLE
     if (path === "/api/articles" && method === "POST") {
       if (!authenticated) {
         return json({ error: "Authentication required" }, 401);
@@ -263,6 +259,54 @@ if (path === "/api/health") {
         return json({
           error: "Could not save article. The slug may already exist."
         }, 409);
+      }
+    }
+
+    // PUBLISH EXISTING DRAFT
+    const publishMatch = path.match(
+      /^\/api\/articles\/([0-9]+)\/publish$/
+    );
+
+    if (publishMatch && method === "POST") {
+      if (!authenticated) {
+        return json({ error: "Authentication required" }, 401);
+      }
+
+      if (!env.DB) {
+        return json({ error: "Database unavailable" }, 503);
+      }
+
+      const articleId = Number(publishMatch[1]);
+
+      if (!Number.isSafeInteger(articleId) || articleId <= 0) {
+        return json({ error: "Invalid article ID" }, 400);
+      }
+
+      try {
+        const result = await env.DB.prepare(`
+          UPDATE articles
+          SET
+            status = 'published',
+            published_at = CURRENT_TIMESTAMP,
+            updated_at = CURRENT_TIMESTAMP
+          WHERE id = ? AND status = 'draft'
+        `).bind(articleId).run();
+
+        if (!result.meta || result.meta.changes !== 1) {
+          return json({
+            error: "Draft not found or already published"
+          }, 404);
+        }
+
+        return json({
+          success: true,
+          message: "Article published successfully"
+        });
+
+      } catch {
+        return json({
+          error: "Unable to publish article"
+        }, 500);
       }
     }
 
